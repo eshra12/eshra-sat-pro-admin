@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>ESHRA SAT PRO | لوحة الإدارة</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg: #080d18;
+    --panel: #111a2b;
+    --panel2: #162238;
+    --border: #26344d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --orange: #f59e0b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--primary);
+}
+
+.logo span {
+    color: white;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.login-box {
+    max-width: 430px;
+    margin: 10vh auto;
+}
+
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    background: #080f1d;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.btn {
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    opacity: .9;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #03111b;
+}
+
+.btn-green {
+    background: var(--green);
+    color: #03140a;
+}
+
+.btn-red {
+    background: var(--red);
+    color: white;
+}
+
+.btn-orange {
+    background: var(--orange);
+    color: #1a1000;
+}
+
+.btn-secondary {
+    background: var(--panel2);
+    color: white;
+    border: 1px solid var(--border);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: linear-gradient(145deg, #142139, #0d1525);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 16px;
+}
+
+.stat-title {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 900;
+    margin-top: 8px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.tab {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 17px;
+    border-radius: 11px;
+}
+
+.tab.active {
+    background: var(--primary);
+    color: #03111b;
+    font-weight: 800;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th, td {
+    text-align: right;
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--muted);
+    background: #0b1321;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.badge-active {
+    background: #123d2a;
+    color: #4ade80;
+}
+
+.badge-blocked {
+    background: #451b1b;
+    color: #f87171;
+}
+
+.badge-expired {
+    background: #443019;
+    color: #fbbf24;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.actions .btn {
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.toolbar input {
+    max-width: 350px;
+    margin: 0;
+}
+
+.notice {
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.notice.success {
+    display: block;
+    background: #123d2a;
+    color: #4ade80;
+}
+
+.notice.error {
+    display: block;
+    background: #451b1b;
+    color: #f87171;
+}
+
+.notice.info {
+    display: block;
+    background: #102d45;
+    color: #7dd3fc;
+}
+
+.footer {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 850px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 12px;
+    }
+
+    .stats {
+        gap: 8px;
+    }
+
+    .stat {
+        padding: 13px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .tab {
+        padding: 10px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div>
+            <div class="logo">ESHRA <span>SAT PRO</span></div>
+            <div class="subtitle">لوحة التحكم والإدارة المركزية</div>
+        </div>
+
+        <div id="userArea" class="hidden">
+            <span id="userEmail" style="color:var(--muted);margin-left:10px"></span>
+            <button class="btn btn-red" onclick="logout()">تسجيل الخروج</button>
+        </div>
+    </header>
+
+    <div id="notice" class="notice"></div>
+
+    <!-- LOGIN -->
+    <section id="loginSection" class="card login-box">
+        <h2>🔐 تسجيل دخول الإدارة</h2>
+
+        <form id="loginForm">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" required autocomplete="username">
+
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPassword" required autocomplete="current-password">
+
+            <button class="btn btn-primary btn-block" type="submit">
+                تسجيل الدخول
+            </button>
+        </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <main id="dashboard" class="hidden">
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-title">إجمالي الأجهزة</div>
+                <div class="stat-value" id="statDevices">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-title">الأجهزة النشطة</div>
+                <div class="stat-value" id="statActive">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-title">الاشتراكات النشطة</div>
+                <div class="stat-value" id="statSubscriptions">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-title">الأجهزة المحظورة</div>
+                <div class="stat-value" id="statBlocked">0</div>
+            </div>
+        </div>
+
+        <nav class="tabs">
+            <button class="tab active" onclick="showTab('devices',this)">📱 الأجهزة</button>
+            <button class="tab" onclick="showTab('subscriptions',this)">💳 الاشتراكات</button>
+            <button class="tab" onclick="showTab('messages',this)">📢 الرسائل</button>
+            <button class="tab" onclick="showTab('updates',this)">🔄 التحديثات</button>
+        </nav>
+
+        <!-- DEVICES -->
+        <section id="devices" class="section active">
+            <div class="card">
+                <div class="section-title">إدارة الأجهزة</div>
+
+                <div class="toolbar">
+                    <input type="search" id="deviceSearch"
+                           placeholder="بحث باسم الجهاز أو Device ID..."
+                           oninput="renderDevices()">
+
+                    <button class="btn btn-primary" onclick="loadDashboard()">
+                        🔄 تحديث البيانات
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Device ID</th>
+                                <th>اسم الجهاز</th>
+                                <th>الإصدار</th>
+                                <th>الحالة</th>
+                                <th>نهاية التجربة</th>
+                                <th>آخر اتصال</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="devicesTable">
+                            <tr><td colspan="7">جاري تحميل الأجهزة...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUBSCRIPTIONS -->
+        <section id="subscriptions" class="section">
+
+            <div class="grid">
+
+                <div class="card">
+                    <div class="section-title">إنشاء / تجديد اشتراك</div>
+
+                    <form id="subscriptionForm">
+
+                        <label>Device ID</label>
+                        <input id="subDeviceId" required placeholder="أدخل Device ID">
+
+                        <label>اسم الباقة</label>
+                        <select id="subPlan">
+                            <option value="شهري">اشتراك شهري</option>
+                            <option value="3 أشهر">اشتراك 3 أشهر</option>
+                            <option value="6 أشهر">اشتراك 6 أشهر</option>
+                            <option value="سنوي">اشتراك سنوي</option>
+                            <option value="مدى الحياة">مدى الحياة</option>
+                            <option value="مخصص">اشتراك مخصص</option>
+                        </select>
+
+                        <label>مدة الاشتراك بالأيام</label>
+                        <input type="number" id="subDuration" min="1" value="30" required>
+
+                        <label>ملاحظات</label>
+                        <textarea id="subNotes" placeholder="ملاحظات اختيارية"></textarea>
+
+                        <button class="btn btn-green btn-block" type="submit">
+                            إنشاء الاشتراك
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">معلومات الاشتراكات</div>
+
+                    <p style="color:var(--muted);line-height:2">
+                        من هنا يمكنك إنشاء اشتراك جديد لجهاز أو تجديد اشتراكه.
+                        <br>
+                        يجب إدخال Device ID الصحيح للجهاز.
+                        <br>
+                        يتم إرسال البيانات إلى واجهة الإدارة eshra-api.
+                    </p>
+
+                    <button class="btn btn-secondary" onclick="loadDashboard()">
+                        تحديث الإحصائيات
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section id="messages" class="section">
+
+            <div class="card">
+                <div class="section-title">إرسال رسالة للتطبيق</div>
+
+                <form id="messageForm">
+
+                    <label>عنوان الرسالة</label>
+                    <input id="msgTitle" required placeholder="عنوان الرسالة">
+
+                    <label>محتوى الرسالة</label>
+                    <textarea id="msgBody" required placeholder="اكتب محتوى الرسالة"></textarea>
+
+                    <label>نوع الرسالة</label>
+                    <select id="msgType">
+                        <option value="info">معلومات</option>
+                        <option value="success">نجاح</option>
+                        <option value="warning">تحذير</option>
+                        <option value="error">خطأ</option>
+                        <option value="announcement">إعلان</option>
+                    </select>
+
+                    <label>الفئة المستهدفة</label>
+                    <select id="msgTarget" onchange="toggleTargetDevice()">
+                        <option value="all">كل المستخدمين</option>
+                        <option value="subscribers">المشتركين</option>
+                        <option value="trial">المستخدمون التجريبيون</option>
+                        <option value="specific">جهاز محدد</option>
+                    </select>
+
+                    <div id="targetDeviceBox" class="hidden">
+                        <label>Device ID المستهدف</label>
+                        <input id="msgTargetDevice" placeholder="Device ID">
+                    </div>
+
+                    <label>تاريخ انتهاء الرسالة (اختياري)</label>
+                    <input type="datetime-local" id="msgEndsAt">
+
+                    <label>
+                        <input type="checkbox" id="msgMandatory" style="width:auto">
+                        رسالة إجبارية
+                    </label>
+
+                    <br>
+
+                    <label>
+                        <input type="checkbox" id="msgActive" checked style="width:auto">
+                        تفعيل الرسالة
+                    </label>
+
+                    <button class="btn btn-primary btn-block" type="submit">
+                        📢 إرسال الرسالة
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+        <!-- UPDATES -->
+        <section id="updates" class="section">
+
+            <div class="card">
+                <div class="section-title">إدارة تحديثات التطبيق</div>
+
+                <form id="updateForm">
+
+                    <label>أحدث إصدار</label>
+                    <input id="updateLatest" required placeholder="مثال: 6.1.0">
+
+                    <label>أقل إصدار مسموح</label>
+                    <input id="updateMinimum" required placeholder="مثال: 6.0.0">
+
+                    <label>Version Code</label>
+                    <input type="number" id="updateCode" min="1" required>
+
+                    <label>عنوان التحديث</label>
+                    <input id="updateTitle" required placeholder="عنوان التحديث">
+
+                    <label>تفاصيل التحديث</label>
+                    <textarea id="updateDescription" required placeholder="مميزات الإصدار الجديد"></textarea>
+
+                    <label>رابط تحميل APK</label>
+                    <input type="url" id="updateDownload" required placeholder="https://...">
+
+                    <label>
+                        <input type="checkbox" id="updateMandatory" style="width:auto">
+                        تحديث إجباري
+                    </label>
+
+                    <br>
+
+                    <label>
+                        <input type="checkbox" id="updateActive" checked style="width:auto">
+                        تفعيل التحديث
+                    </label>
+
+                    <button class="btn btn-orange btn-block" type="submit">
+                        🔄 نشر التحديث
+                    </button>
+                </form>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        ESHRA SAT PRO — Admin Control Panel
+    </footer>
+
+</div>
+
+<script>
+"use strict";
+
+/* ================================
+   SUPABASE CONFIGURATION
+================================ */
+
+const SUPABASE_URL = "https://ouwrwhuuzzqwlapsgghr.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_dGVSbA9VwQTeESU8K_0GRA_qMEIARYj";
+
+const API_URL = SUPABASE_URL + "/functions/v1/eshra-api";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+let currentSession = null;
+let devicesCache = [];
+
+/* ================================
+   HELPERS
+================================ */
+
+function showNotice(message, type = "info") {
+    const box = document.getElementById("notice");
+
+    box.textContent = message;
+    box.className = "notice " + type;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    setTimeout(() => {
+        box.className = "notice";
+    }, 6000);
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("ar-EG");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function getStatusBadge(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "blocked" || value === "disabled") {
+        return `<span class="badge badge-blocked">${escapeHTML(status)}</span>`;
+    }
+
+    if (value === "expired") {
+        return `<span class="badge badge-expired">${escapeHTML(status)}</span>`;
+    }
+
+    return `<span class="badge badge-active">${escapeHTML(status || "active")}</span>`;
+}
+
+function requireSession() {
+    if (!currentSession || !currentSession.access_token) {
+        throw new Error("انتهت جلسة تسجيل الدخول. سجل الدخول مرة أخرى.");
+    }
+}
+
+/* ================================
+   API CALL
+================================ */
+
+async function apiCall(action, payload = {}) {
+    requireSession();
+
+    const response = await fetch(API_URL, {
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": "Bearer " + currentSession.access_token
+        },
+
+        body: JSON.stringify({
+            action,
+            ...payload
+        })
+    });
+
+    const text = await response.text();
+
+    let result;
+
+    try {
+        result = text ? JSON.parse(text) : {};
+    } catch {
+        throw new Error("استجابة غير مفهومة من السيرفر.");
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            result.error ||
+            result.message ||
+            "حدث خطأ في الاتصال بالسيرفر: " + response.status
+        );
+    }
+
+    if (result.success === false) {
+        throw new Error(result.error || result.message || "فشلت العملية.");
+    }
+
+    return result;
+}
+
+/* ================================
+   AUTHENTICATION
+================================ */
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const button = this.querySelector("button");
+
+    button.disabled = true;
+    button.textContent = "جاري تسجيل الدخول...";
+
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        currentSession = data.session;
+
+        await enterDashboard();
+
+    } catch (error) {
+        showNotice(error.message || "فشل تسجيل الدخول", "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+    }
+});
+
+async function logout() {
+    await supabaseClient.auth.signOut();
+
+    currentSession = null;
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+    document.getElementById("userArea").classList.add("hidden");
+
+    showNotice("تم تسجيل الخروج.", "success");
+}
+
+async function enterDashboard() {
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("userArea").classList.remove("hidden");
+
+    document.getElementById("userEmail").textContent =
+        currentSession.user.email || "";
+
+    await loadDashboard();
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    currentSession = session;
+
+    if (event === "SIGNED_OUT") {
+        document.getElementById("dashboard").classList.add("hidden");
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("userArea").classList.add("hidden");
+    }
+});
+
+(async function restoreSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        showNotice(error.message, "error");
+        return;
+    }
+
+    currentSession = data.session;
+
+    if (currentSession) {
+        await enterDashboard();
+    }
+})();
+
+/* ================================
+   DASHBOARD
+================================ */
+
+async function loadDashboard() {
+    try {
+        showNotice("جاري تحديث البيانات...", "info");
+
+        const result = await apiCall("admin_dashboard");
+
+        const stats = result.stats || result.data || result;
+
+        document.getElementById("statDevices").textContent =
+            stats.total_devices ?? stats.devices_count ?? 0;
+
+        document.getElementById("statActive").textContent =
+            stats.active_devices ?? stats.active_count ?? 0;
+
+        document.getElementById("statSubscriptions").textContent =
+            stats.active_subscriptions ?? stats.subscriptions_count ?? 0;
+
+        document.getElementById("statBlocked").textContent =
+            stats.blocked_devices ?? stats.blocked_count ?? 0;
+
+        await loadDevices();
+
+        showNotice("تم تحديث البيانات.", "success");
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+/* ================================
+   DEVICES
+================================ */
+
+async function loadDevices() {
+    const result = await apiCall("admin_devices");
+
+    let devices = result.devices || result.data || result;
+
+    if (!Array.isArray(devices)) {
+        devices = [];
+    }
+
+    devicesCache = devices;
+
+    renderDevices();
+}
+
+function renderDevices() {
+    const tbody = document.getElementById("devicesTable");
+
+    const query = document.getElementById("deviceSearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const filtered = devicesCache.filter(device => {
+        const id = String(device.device_id || "").toLowerCase();
+        const name = String(device.device_name || "").toLowerCase();
+
+        return id.includes(query) || name.includes(query);
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">لا توجد أجهزة مطابقة.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(device => {
+        const blocked =
+            device.status === "blocked" ||
+            device.status === "disabled";
+
+        const deviceId = escapeHTML(device.device_id);
+        const deviceName = escapeHTML(device.device_name || "غير معروف");
+
+        const status = getStatusBadge(device.status);
+
+        const button = blocked
+            ? `<button class="btn btn-green"
+                onclick="unblockDevice('${deviceId}')">إلغاء الحظر</button>`
+            : `<button class="btn btn-red"
+                onclick="blockDevice('${deviceId}')">حظر</button>`;
+
+        return `
+            <tr>
+                <td>${deviceId}</td>
+                <td>${deviceName}</td>
+                <td>${escapeHTML(device.app_version || "—")}</td>
+                <td>${status}</td>
+                <td>${formatDate(device.trial_ends_at)}</td>
+                <td>${formatDate(device.last_seen_at)}</td>
+                <td>
+                    <div class="actions">
+                        ${button}
+                        <button class="btn btn-primary"
+                            onclick="prepareSubscription('${deviceId}')">
+                            اشتراك
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function blockDevice(deviceId) {
+    if (!confirm("هل أنت متأكد من حظر هذا الجهاز؟")) {
+        return;
+    }
+
+    try {
+        await apiCall("admin_block_device", {
+            device_id: deviceId
+        });
+
+        showNotice("تم إرسال طلب حظر الجهاز.", "success");
+
+        await loadDashboard();
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+async function unblockDevice(deviceId) {
+    if (!confirm("هل تريد إلغاء حظر هذا الجهاز؟")) {
+        return;
+    }
+
+    try {
+        await apiCall("admin_unblock_device", {
+            device_id: deviceId
+        });
+
+        showNotice("تم إرسال طلب إلغاء الحظر.", "success");
+
+        await loadDashboard();
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+}
+
+function prepareSubscription(deviceId) {
+    document.getElementById("subDeviceId").value = deviceId;
+
+    showTab(
+        "subscriptions",
+        document.querySelectorAll(".tab")[1]
+    );
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ================================
+   SUBSCRIPTIONS
+================================ */
+
+document.getElementById("subscriptionForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const deviceId =
+        document.getElementById("subDeviceId").value.trim();
+
+    const planName =
+        document.getElementById("subPlan").value;
+
+    const durationDays =
+        Number(document.getElementById("subDuration").value);
+
+    const notes =
+        document.getElementById("subNotes").value.trim();
+
+    if (!deviceId) {
+        showNotice("أدخل Device ID.", "error");
+        return;
+    }
+
+    if (!Number.isInteger(durationDays) || durationDays < 1) {
+        showNotice("مدة الاشتراك غير صحيحة.", "error");
+        return;
+    }
+
+    try {
+        await apiCall("admin_create_subscription", {
+            device_id: deviceId,
+            plan_name: planName,
+            duration_days: durationDays,
+            notes
+        });
+
+        showNotice("تم إرسال طلب إنشاء الاشتراك.", "success");
+
+        this.reset();
+
+        document.getElementById("subDuration").value = 30;
+
+        await loadDashboard();
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+/* ================================
+   MESSAGES
+================================ */
+
+function toggleTargetDevice() {
+    const target = document.getElementById("msgTarget").value;
+
+    document.getElementById("targetDeviceBox")
+        .classList.toggle("hidden", target !== "specific");
+}
+
+document.getElementById("messageForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const title = document.getElementById("msgTitle").value.trim();
+    const body = document.getElementById("msgBody").value.trim();
+
+    const type = document.getElementById("msgType").value;
+    const target = document.getElementById("msgTarget").value;
+
+    const targetDeviceId =
+        document.getElementById("msgTargetDevice").value.trim();
+
+    const mandatory =
+        document.getElementById("msgMandatory").checked;
+
+    const active =
+        document.getElementById("msgActive").checked;
+
+    const endsValue =
+        document.getElementById("msgEndsAt").value;
+
+    if (target === "specific" && !targetDeviceId) {
+        showNotice("أدخل Device ID المستهدف.", "error");
+        return;
+    }
+
+    const endsAt = endsValue
+        ? new Date(endsValue).toISOString()
+        : null;
+
+    try {
+        await apiCall("admin_create_message", {
+            title,
+            body,
+            type,
+            target,
+            target_device_id: target === "specific"
+                ? targetDeviceId
+                : null,
+            mandatory,
+            active,
+            ends_at: endsAt
+        });
+
+        showNotice("تم إرسال طلب إنشاء الرسالة.", "success");
+
+        this.reset();
+
+        document.getElementById("msgActive").checked = true;
+
+        toggleTargetDevice();
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+/* ================================
+   APP UPDATES
+================================ */
+
+document.getElementById("updateForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const latestVersion =
+        document.getElementById("updateLatest").value.trim();
+
+    const minimumVersion =
+        document.getElementById("updateMinimum").value.trim();
+
+    const versionCode =
+        Number(document.getElementById("updateCode").value);
+
+    const title =
+        document.getElementById("updateTitle").value.trim();
+
+    const description =
+        document.getElementById("updateDescription").value.trim();
+
+    const downloadUrl =
+        document.getElementById("updateDownload").value.trim();
+
+    const mandatory =
+        document.getElementById("updateMandatory").checked;
+
+    const active =
+        document.getElementById("updateActive").checked;
+
+    if (!Number.isInteger(versionCode) || versionCode < 1) {
+        showNotice("Version Code غير صحيح.", "error");
+        return;
+    }
+
+    try {
+        await apiCall("admin_create_update", {
+            latest_version: latestVersion,
+            minimum_version: minimumVersion,
+            version_code: versionCode,
+            title,
+            description,
+            download_url: downloadUrl,
+            mandatory,
+            active
+        });
+
+        showNotice("تم إرسال طلب نشر التحديث.", "success");
+
+        this.reset();
+
+        document.getElementById("updateActive").checked = true;
+
+    } catch (error) {
+        showNotice(error.message, "error");
+    }
+});
+
+/* ================================
+   TABS
+================================ */
+
+function showTab(sectionId, button) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.getElementById(sectionId).classList.add("active");
+
+    if (button) {
+        button.classList.add("active");
+    }
+}
+</script>
+
+</body>
+</html>
